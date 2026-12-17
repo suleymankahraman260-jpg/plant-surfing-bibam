@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Her oyuncu yalnızca kendi kaydını okur ve yazar. Oyuncu ID bir kez verilince değişmez.
+    match /players/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && (!('id' in resource.data) || request.resource.data.id == resource.data.id);
+    }
+    // Sayaç yalnızca birer birer artabilir; böylece iki oyuncu aynı ID'yi alamaz.
+    match /meta/counter {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.n == 1;
+      allow update: if request.auth != null && request.resource.data.n == resource.data.n + 1;
+    }
+    // Verilen her ID burada sahibine kilitlenir; üzerine yazılamaz.
+    match /ids/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

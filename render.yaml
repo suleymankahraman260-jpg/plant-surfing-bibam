@@ -1,0 +1,14 @@
+# Render "Static Site" (ücretsiz). Statik siteler uyumaz; oyun dosyaları Render'ın CDN'inden hızlı gelir.
+services:
+  - type: web
+    name: plant-surfing-bibam
+    runtime: static
+    buildCommand: echo "hazir"
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
